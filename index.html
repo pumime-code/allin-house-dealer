@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>オールインハウスディーラー</title>
+<link rel="icon" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#3a2fc8;--felt2:#2a21a0;--rail:#18126a;--ink:#ffffff;--mute:#c9c4f5;--gold:#ff5fa8;--pink:#c2347a;--red:#ff9a3c;--card:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,var(--felt),var(--felt2) 65%,var(--rail));background-attachment:fixed;color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-family:Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:720px;margin:auto;padding:20px 16px 48px}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;font-weight:900;margin:8px 0 12px}
+h2{font-size:22px;margin:32px 0 8px}
+.btn{background:var(--pink);color:#fff;box-shadow:0 0 0 2px #fff inset;border:0;border-radius:10px;padding:12px 22px;font-weight:900;min-height:48px}
+.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff55}
+.note{color:var(--mute);font-size:14px;margin:4px 0}
+.c{width:var(--w,60px);aspect-ratio:5/7;border-radius:calc(var(--w,60px)*.12);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 6px #0007;font-family:Oswald,sans-serif;flex:none;transition:transform .15s}
+.c.back{background:repeating-linear-gradient(45deg,#c2347a 0 5px,#3a2fc8 5px 10px);border:3px solid #fff}
+.c.up{animation:pop .2s ease-out}
+@keyframes pop{from{transform:rotateY(90deg)}to{transform:none}}
+.cr{font-size:calc(var(--w,60px)*.44);line-height:1;font-weight:700}
+.cs{font-size:calc(var(--w,60px)*.38);line-height:1}
+.ss{color:#111}.sh{color:#d1202f}.sd{color:#1c64c8}.sc{color:#15803d}
+.c.hi{outline:3px solid var(--gold);outline-offset:1px;transform:translateY(-5px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{display:flex;justify-content:center;padding:28px 0 18px;position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:clamp(300px,86vw,440px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffd6ec 22%,#ff5fa880 42%,#7b6cff40 60%,transparent 72%);filter:blur(18px);opacity:.85;animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.6;transform:translate(-50%,-50%) scale(.94)}}
+.hero img{width:clamp(180px,48vw,260px);height:auto;border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 40px 10px #ffffff66,0 12px 30px #1a126a88}
+.logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin:4px 0 18px;font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1}
+.l3{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin-top:6px;font:700 clamp(20px,5.6vw,30px)/1.2 Oswald,sans-serif;letter-spacing:.22em;color:var(--ink)}
+.l3 .sp{display:flex;gap:10px}.l3 .wm{padding-left:.22em}
+.l3 i{font-style:normal;font-size:.8em;letter-spacing:0;width:1.35em;height:1.35em;display:grid;place-items:center;background:var(--card);border-radius:50%;box-shadow:0 0 0 3px var(--pink)}
+.lead{font-size:clamp(18px,4.6vw,22px);font-weight:900;text-align:center;margin:0 0 6px}
+.rules{text-align:center;color:var(--mute);font-weight:700;margin:0 0 12px}
+form label{display:block;font-weight:700;margin:20px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+input{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:2px solid transparent;flex:1 1 200px;background:#fffdf7;color:#111;min-height:48px}
+input:focus{border-color:var(--gold);outline:none}
+.rank ol{list-style:none;padding:0;margin:0;background:#fff;color:#1d1760;border:4px solid var(--pink);border-radius:16px;overflow:hidden;box-shadow:0 0 0 4px var(--felt)}
+.rank li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto 5em;gap:10px;padding:10px 14px;border-bottom:1px solid #e6e3fb;align-items:center}
+.rank li:last-child{border-bottom:0}
+.rk{font-weight:700;color:#8a84c9}.rank li:nth-child(-n+3) .rk{color:var(--pink);font-size:20px}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.okc{font-size:13px;color:#6c66a8}.tm{text-align:right;font-size:18px}
+.rank li.me{background:#ffe3f0}
+</style>
+<main id="entry" class="wrap">
+  <div class="hero"><img src="logo.jpg" alt="トランプを耳に挟んだ白い犬のロゴ" width="390" height="390"></div>
+  <h1 class="logo" aria-label="オールインハウスディーラー"><span class="l3"><span class="sp"><i class="ss">♠</i><i class="sh">♥</i></span><span class="wm">ALL-IN HOUSE DEALER</span><span class="sp"><i class="sd">♦</i><i class="sc">♣</i></span></span></h1>
+  <p class="lead">勝ったプレイヤーをタップ、速さと正確さで勝負！</p>
+  <p class="rules">全15ハンド　不正解は＋5秒ロス</p>
+  <form id="f">
+    <label for="nick">ニックネーム</label>
+    <div class="row"><input id="nick" maxlength="12" required placeholder="12文字まで" autocomplete="nickname"><button class="btn">ゲーム開始</button></div>
+  </form>
+  <section class="rank"><h2>ランキング</h2><p id="rankNote" class="note">読み込み中…</p><ol id="rankList"></ol></section>
+</main>
+
+<style>
+#game{max-width:720px;margin:auto;padding:12px 12px 40px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.hud b{color:var(--ink);font-size:18px}
+.hud .r{text-align:right}
+.watch{font-size:clamp(40px,12vw,60px);color:var(--ink);line-height:1;text-align:center;min-width:3.2em}
+.watch.live{color:var(--gold)}
+.stage{text-align:center;font-weight:900;font-size:15px;margin:8px 0 0;color:var(--gold)}
+.table{margin:14px auto 18px;padding:18px 10px 22px;border-radius:120px/60px;background:#ffffff14;border:4px solid var(--pink);box-shadow:0 0 0 3px #fff inset,0 0 0 4px #fff;text-align:center}
+.lbl{font-size:12px;color:var(--mute);margin-bottom:8px}
+.board{display:flex;justify-content:center;gap:6px;--w:min(16vw,76px)}
+.seats{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seats.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seat{background:#ffffff14;border:3px solid #ffffff66;border-radius:14px;color:var(--ink);padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;transition:border-color .15s,background .15s}
+.seat .hc{display:flex;gap:4px;--w:min(14vw,66px)}
+.n3 .seat .hc{--w:min(12vw,62px)}
+.pn{font-weight:900;font-size:14px}
+.seat:not(:disabled):hover{border-color:var(--gold)}
+.seat:disabled{cursor:default}
+.seat.win{border-color:var(--gold);background:#ff5fa833;box-shadow:0 0 0 3px #fff}
+.seat.wrong{border-color:var(--red);background:#ff9a3c2a}
+.hn{font-size:13px;min-height:1.4em;color:var(--mute);line-height:1.3}
+.win .hn{color:var(--gold);font-weight:700}
+.fb{text-align:center;margin:16px 0 0}
+.fb p{font-size:18px;font-weight:900;margin:0 0 10px}
+.fb .ok{color:var(--gold)}.fb .ng{color:var(--red)}
+.quit{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;margin-top:22px;min-height:44px}
+</style>
+<main id="game" hidden>
+  <header class="hud">
+    <div>ハンド<br><b id="hRound" class="num">1</b> / 15</div>
+    <div class="watch num" id="watch">0.00</div>
+    <div class="r">合計<br><b id="hTotal" class="num">0.00</b> 秒</div>
+  </header>
+  <p class="stage" id="stage">2人オールイン</p>
+  <section class="table"><div class="lbl">ボード</div><div class="board" id="board"></div></section>
+  <section class="seats" id="seats"></section>
+  <div class="fb" id="fb" hidden><p id="fbMsg"></p><button class="btn" id="next">次のハンドへ</button></div>
+  <div style="text-align:center"><button class="quit" id="quit">ゲームをやめてトップへ</button></div>
+</main>
+
+<style>
+.big{font-size:clamp(56px,16vw,96px);line-height:1;color:var(--gold);margin:6px 0}
+.big small{font-size:.35em;color:var(--ink);margin-left:6px}
+.sub{font-size:18px;font-weight:700;margin:0 0 18px}
+.rows{display:grid;gap:6px;background:#ffffff14;border:3px solid var(--pink);border-radius:14px;padding:14px}
+.rr{display:grid;grid-template-columns:2.2em 3em 1.4em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px}
+.bar{height:10px;background:#ffffff26;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.rr.bad .bar i{background:var(--red)}
+.rr .mk{font-weight:900;color:var(--gold)}.rr.bad .mk{color:var(--red)}
+.rr .tm{text-align:right;font-size:15px}
+#saveNote{font-size:15px;color:var(--ink);margin:16px 0}
+</style>
+<main id="result" hidden class="wrap">
+  <h1>結果</h1>
+  <div class="big num" id="rTime">0.00<small>秒</small></div>
+  <p class="sub" id="rSub"></p>
+  <div class="rows" id="rRows"></div>
+  <p id="saveNote"></p>
+  <div class="row"><button class="btn" id="again">もう一度プレイ</button><button class="btn ghost" id="toTop">トップへ</button></div>
+  <section class="rank"><h2>ランキング</h2><p id="rankNote2" class="note"></p><ol id="rankList2"></ol></section>
+</main>
+
+<script type="module">
+{
+const $=id=>document.getElementById(id);
+const RD=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],SU=['♠','♥','♦','♣'],SC=['ss','sh','sd','sc'];
+const NAMES=['ハイカード','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ'];
+const TOTAL=15,PEN=5000,P5=15**5,LKEY='allin-judge-local',NKEY='allin-judge-nick';
+const playersFor=i=>i<5?2:i<10?3:4;
+const fmt=ms=>(ms/1000).toFixed(2);
+
+/* ---- 役判定 ---- */
+function eval5(cs){
+  const rs=cs.map(c=>c>>2).sort((a,b)=>b-a);
+  const fl=cs.every(c=>(c&3)===(cs[0]&3));
+  const cnt={};for(const r of rs)cnt[r]=(cnt[r]||0)+1;
+  const g=Object.entries(cnt).map(([r,n])=>[+r,n]).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);
+  let st=-1;
+  if(g.length===5){if(rs[0]-rs[4]===4)st=rs[0];else if(rs[0]===12&&rs[1]===3)st=3}
+  let cat;
+  if(st>=0&&fl)cat=8;else if(g[0][1]===4)cat=7;else if(g[0][1]===3&&g[1][1]===2)cat=6;else if(fl)cat=5;
+  else if(st>=0)cat=4;else if(g[0][1]===3)cat=3;else if(g[0][1]===2&&g[1][1]===2)cat=2;else if(g[0][1]===2)cat=1;else cat=0;
+  const k=st>=0?[st]:g.map(x=>x[0]);
+  let s=cat;for(let i=0;i<5;i++)s=s*15+(k[i]===undefined?0:k[i]+1);
+  return s;
+}
+function best7(seven){
+  let best=-1,idx=null;
+  for(let a=0;a<7;a++)for(let b=a+1;b<7;b++){
+    const ids=[0,1,2,3,4,5,6].filter(i=>i!==a&&i!==b);
+    const s=eval5(ids.map(i=>seven[i]));
+    if(s>best){best=s;idx=ids}
+  }
+  return{s:best,idx};
+}
+function handName(s){
+  const cat=Math.floor(s/P5);
+  if(cat===8&&Math.floor(s/15**4)%15===13)return'ロイヤルフラッシュ';
+  return NAMES[cat];
+}
+function deal(n){
+  for(;;){
+    const d=[...Array(52).keys()];
+    for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+    const board=d.slice(0,5),hands=[];
+    for(let p=0;p<n;p++)hands.push(d.slice(5+p*2,7+p*2));
+    const ev=hands.map(h=>best7([...board,...h]));
+    const max=Math.max(...ev.map(e=>e.s));
+    if(ev.filter(e=>e.s===max).length===1)return{board,hands,ev,win:ev.findIndex(e=>e.s===max)};
+  }
+}
+
+/* ---- カード表示 ---- */
+const back=c=>`<div class="c back" data-c="${c}"></div>`;
+function flip(el){const c=+el.dataset.c;el.className='c up '+SC[c&3];el.innerHTML=`<span class="cr">${RD[c>>2]}</span><span class="cs">${SU[c&3]}</span>`}
+
+/* ---- 画面 ---- */
+function show(id){for(const s of['entry','game','result'])$(s).hidden=s!==id;scrollTo(0,0)}
+
+let st=null,cur=null,phase='idle',t0=0,timers=[];
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+
+function startGame(name){
+  st={name,round:0,res:[]};
+  show('game');nextRound();
+}
+function nextRound(){
+  clearTimers();
+  const n=playersFor(st.round);cur=deal(n);phase='deal';
+  $('hRound').textContent=st.round+1;
+  $('stage').textContent=n+'人オールイン';
+  $('hTotal').textContent=fmt(st.res.reduce((a,r)=>a+r.cost,0));
+  $('watch').textContent='0.00';$('watch').classList.remove('live');
+  $('fb').hidden=true;
+  $('board').innerHTML=cur.board.map(back).join('');
+  const seats=$('seats');seats.className='seats n'+n;
+  seats.innerHTML=cur.hands.map((h,p)=>`<button class="seat" data-p="${p}" disabled aria-label="プレイヤー${p+1}"><span class="pn">P${p+1}</span><span class="hc">${h.map(back).join('')}</span><span class="hn"></span></button>`).join('');
+  [...$('board').children].forEach((el,k)=>timers.push(setTimeout(()=>flip(el),300+k*110)));
+  timers.push(setTimeout(()=>{
+    seats.querySelectorAll('.c').forEach(flip);
+    seats.querySelectorAll('.seat').forEach(b=>b.disabled=false);
+    t0=performance.now();phase='live';$('watch').classList.add('live');tick();
+  },300+5*110+500));
+}
+function tick(){
+  if(phase!=='live')return;
+  $('watch').textContent=fmt(performance.now()-t0);
+  requestAnimationFrame(tick);
+}
+function answer(p){
+  if(phase!=='live')return;
+  const t=performance.now()-t0;phase='fb';
+  const ok=p===cur.win,cost=t+(ok?0:PEN);
+  st.res.push({n:cur.hands.length,t,ok,cost});
+  $('watch').textContent=fmt(t);$('watch').classList.remove('live');
+  const seats=[...$('seats').children];
+  seats.forEach((b,i)=>{
+    b.disabled=true;
+    b.querySelector('.hn').textContent=handName(cur.ev[i].s);
+    if(i===cur.win)b.classList.add('win');
+    if(i===p&&!ok)b.classList.add('wrong');
+  });
+  const bc=$('board').children,wc=seats[cur.win].querySelectorAll('.c');
+  for(const i of cur.ev[cur.win].idx)(i<5?bc[i]:wc[i-5]).classList.add('hi');
+  const total=st.res.reduce((a,r)=>a+r.cost,0);
+  $('hTotal').textContent=fmt(total);
+  const m=$('fbMsg');
+  m.className=ok?'ok':'ng';
+  m.textContent=ok?`正解！ ${fmt(t)}秒`:`不正解… ${fmt(t)}秒 ＋5秒`;
+  const sub=document.createElement('span');sub.style.cssText='display:block;font-size:14px;font-weight:500;color:var(--ink)';
+  sub.textContent=`P${cur.win+1} の勝ち（${handName(cur.ev[cur.win].s)}）`;m.append(sub);
+  $('next').textContent=st.round+1>=TOTAL?'結果を見る':'次のハンドへ';
+  $('fb').hidden=false;$('next').focus({preventScroll:true});
+  $('fb').scrollIntoView({block:'nearest'});
+}
+function goNext(){
+  if(phase!=='fb')return;
+  st.round++;
+  if(st.round>=TOTAL)finish();else nextRound();
+}
+function finish(){
+  phase='idle';clearTimers();
+  const total=st.res.reduce((a,r)=>a+r.cost,0),correct=st.res.filter(r=>r.ok).length;
+  $('rTime').innerHTML=fmt(total)+'<small>秒</small>';
+  $('rSub').textContent=`${st.name} さん　正解 ${correct} / ${TOTAL}　（誤答ペナルティ ${(TOTAL-correct)*5}秒）`;
+  const mx=Math.max(...st.res.map(r=>r.cost));
+  $('rRows').innerHTML=st.res.map((r,i)=>`<div class="rr${r.ok?'':' bad'}"><span class="num">#${i+1}</span><span>${r.n}人</span><span class="mk">${r.ok?'○':'×'}</span><span class="bar"><i style="width:${(r.cost/mx*100).toFixed(1)}%"></i></span><span class="tm num">${fmt(r.cost)}</span></div>`).join('');
+  $('saveNote').textContent='ランキングに保存中…';
+  show('result');
+  save({name:st.name,time:Math.round(total),correct,at:Date.now()});
+}
+
+/* ---- ランキング（Firebase） ---- */
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+let fs=null,fdb=null,uid=null,mode='loading',remote=[];
+function localList(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch{return[]}}
+function saveLocal(rec){try{const l=localList();l.push(rec);l.sort((a,b)=>a.time-b.time);localStorage.setItem(LKEY,JSON.stringify(l.slice(0,30)))}catch{}}
+function renderRank(){
+  const src=mode==='remote'?remote:mode==='local'?localList():[];
+  const rows=src.filter(r=>r&&typeof r.time==='number'&&isFinite(r.time)).sort((a,b)=>a.time-b.time).slice(0,30);
+  const note=mode==='loading'?'読み込み中…':rows.length===0?'まだ記録がありません。最初のランカーになろう！':mode==='remote'?'全プレイヤーの自己ベスト（上位30）':'ランキングに接続できないため、この端末の記録を表示しています';
+  for(const [ol,nt] of [['rankList','rankNote'],['rankList2','rankNote2']]){
+    $(nt).textContent=note;
+    $(ol).replaceChildren(...rows.map((r,i)=>{
+      const li=document.createElement('li');
+      if(mode==='remote'&&uid&&r.id===uid)li.className='me';
+      li.innerHTML='<span class="rk num"></span><span class="nm"></span><span class="okc"></span><span class="tm num"></span>';
+      li.children[0].textContent=i+1;
+      li.children[1].textContent=String(r.name||'名無し').slice(0,12);
+      li.children[2].textContent='正解'+(Number(r.correct)|0)+'/15';
+      li.children[3].textContent=fmt(r.time);
+      return li;
+    }));
+  }
+}
+async function save(rec){
+  saveLocal(rec);
+  if(!fdb||!uid){$('saveNote').textContent='ランキングに接続できないため、この端末に記録しました。';if(mode!=='remote')renderRank();return}
+  try{
+    const ref=fs.doc(fdb,'scores',uid);const s=await fs.getDoc(ref);const old=s.exists()?s.data():null;
+    if(!old||!(old.time<=rec.time)){
+      await fs.setDoc(ref,rec);
+      $('saveNote').textContent=old?`自己ベスト更新！（前回 ${fmt(old.time)}秒）`:'ランキングに登録しました！';
+    }else{
+      if(old.name!==rec.name)await fs.updateDoc(ref,{name:rec.name});
+      $('saveNote').textContent=`自己ベスト ${fmt(old.time)}秒 の更新はなりませんでした。`;
+    }
+  }catch(e){
+    console.error(e);$('saveNote').textContent='ランキングへの登録に失敗したため、この端末に記録しました。';
+  }
+}
+renderRank();
+(async()=>{
+  const to=setTimeout(()=>{if(mode==='loading'){mode='local';renderRank()}},10000);
+  try{
+    const [{initializeApp},auth,firestore,{firebaseConfig}]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js'),import('./firebase-config.js')]);
+    fs=firestore;
+    const app=initializeApp(firebaseConfig);
+    fdb=fs.getFirestore(app);
+    uid=(await auth.signInAnonymously(auth.getAuth(app))).user.uid;
+    fs.onSnapshot(fs.query(fs.collection(fdb,'scores'),fs.orderBy('time'),fs.limit(50)),s=>{
+      clearTimeout(to);remote=s.docs.map(d=>({id:d.id,...d.data()}));mode='remote';renderRank();
+    },e=>{console.error(e);clearTimeout(to);mode='local';renderRank()});
+  }catch(e){console.error(e);clearTimeout(to);fdb=null;mode='local';renderRank()}
+})();
+
+/* ---- 操作 ---- */
+try{$('nick').value=localStorage.getItem(NKEY)||''}catch{}
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('nick').value.trim().slice(0,12);
+  if(!name){$('nick').focus();return}
+  try{localStorage.setItem(NKEY,name)}catch{}
+  startGame(name);
+});
+$('seats').addEventListener('click',e=>{const b=e.target.closest('.seat');if(b)answer(+b.dataset.p)});
+$('next').addEventListener('click',goNext);
+$('again').addEventListener('click',()=>startGame(st.name));
+$('toTop').addEventListener('click',()=>show('entry'));
+$('quit').addEventListener('click',()=>{phase='idle';clearTimers();show('entry')});
+addEventListener('keydown',e=>{
+  if(phase==='live'&&/^[1-4]$/.test(e.key)&&+e.key<=cur.hands.length){e.preventDefault();answer(+e.key-1)}
+});
+}
+</script>
+</body></html>
