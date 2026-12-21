@@ -116,6 +116,7 @@ input:focus{border-color:var(--gold);outline:none}
 .rr.bad .bar i{background:var(--red)}
 .rr .mk{font-weight:900;color:var(--gold)}.rr.bad .mk{color:var(--red)}
 .rr .tm{text-align:right;font-size:15px}
+.xbtn{background:#000;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 #saveNote{font-size:15px;color:var(--ink);margin:16px 0}
 </style>
 <main id="result" hidden class="wrap">
@@ -124,7 +125,7 @@ input:focus{border-color:var(--gold);outline:none}
   <p class="sub" id="rSub"></p>
   <div class="rows" id="rRows"></div>
   <p id="saveNote"></p>
-  <div class="row"><button class="btn" id="again">もう一度プレイ</button><button class="btn ghost" id="toTop">トップへ</button></div>
+  <div class="row"><a class="btn xbtn" id="share" target="_blank" rel="noopener">𝕏 結果をポストする</a><button class="btn" id="again">もう一度プレイ</button><button class="btn ghost" id="toTop">トップへ</button></div>
   <section class="rank"><h2>ランキング</h2><p id="rankNote2" class="note"></p><ol id="rankList2"></ol></section>
 </main>
 
@@ -253,6 +254,7 @@ function finish(){
   $('rSub').textContent=`${st.name} さん　正解 ${correct} / ${TOTAL}　（誤答ペナルティ ${(TOTAL-correct)*5}秒）`;
   const mx=Math.max(...st.res.map(r=>r.cost));
   $('rRows').innerHTML=st.res.map((r,i)=>`<div class="rr${r.ok?'':' bad'}"><span class="num">#${i+1}</span><span>${r.n}人</span><span class="mk">${r.ok?'○':'×'}</span><span class="bar"><i style="width:${(r.cost/mx*100).toFixed(1)}%"></i></span><span class="tm num">${fmt(r.cost)}</span></div>`).join('');
+  setShare(total,correct,0);
   $('saveNote').textContent='ランキングに保存中…';
   show('result');
   save({name:st.name,time:Math.round(total),correct,at:Date.now()});
@@ -281,6 +283,11 @@ function renderRank(){
     }));
   }
 }
+const GAME_URL='https://pumime-code.github.io/allin-house-dealer/';
+function setShare(total,correct,rank){
+  const t=`ALL-IN HOUSE DEALERで ${fmt(total)}秒（正解${correct}/15）${rank?`、ランキング${rank}位`:''}でした！\n勝ったプレイヤーを当てるスピード勝負、あなたは何秒？\n#オールインハウスディーラー`;
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(GAME_URL);
+}
 async function save(rec){
   saveLocal(rec);
   if(!fdb||!uid){$('saveNote').textContent='ランキングに接続できないため、この端末に記録しました。';if(mode!=='remote')renderRank();return}
@@ -288,6 +295,7 @@ async function save(rec){
     const ref=fs.doc(fdb,'scores',uid);const s=await fs.getDoc(ref);const old=s.exists()?s.data():null;
     if(!old||!(old.time<=rec.time)){
       await fs.setDoc(ref,rec);
+      {const rk=remote.filter(r=>r.id!==uid&&r.time<rec.time).length+1;if(rk<=50)setShare(rec.time,rec.correct,rk)}
       $('saveNote').textContent=old?`自己ベスト更新！（前回 ${fmt(old.time)}秒）`:'ランキングに登録しました！';
     }else{
       if(old.name!==rec.name)await fs.updateDoc(ref,{name:rec.name});
