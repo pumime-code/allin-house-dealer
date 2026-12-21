@@ -297,7 +297,7 @@ function renderRank(){
 }
 const GAME_URL='https://pumime-code.github.io/allin-house-dealer/';
 function setShare(total,correct,rank){
-  const t=`ALL-IN HOUSE DEALERで ${fmt(total)}秒（正解${correct}/15）${rank?`、ランキング${rank}位`:''}でした！\n勝ったプレイヤーを当てるスピード勝負、あなたは何秒？\n#オールインハウスディーラー`;
+  const t=`ALL-IN HOUSE DEALERで ${fmt(total)}秒（正解${correct}/15）${rank?`、ランキング${rank}位`:''}でした！\n勝ったプレイヤーを当てるスピード勝負、あなたは何秒？\n#AllInHouseDealer`;
   $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(GAME_URL);
 }
 async function save(rec){
