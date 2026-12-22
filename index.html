@@ -71,7 +71,7 @@ input:focus{border-color:var(--gold);outline:none}
   <p class="rules">全15ハンド　不正解は＋5秒ロス</p>
   <form id="f">
     <label for="nick">ニックネーム</label>
-    <div class="row"><input id="nick" maxlength="12" required placeholder="12文字まで" autocomplete="nickname"><button class="btn">ゲーム開始</button></div>
+    <div class="row"><input id="nick" maxlength="12" placeholder="未入力なら「名無しの犬」" autocomplete="nickname"><button class="btn">ゲーム開始</button></div>
   </form>
   <section class="rank"><h2>ランキング</h2><p id="rankNote" class="note">読み込み中…</p><ol id="rankList"></ol></section>
 </main>
@@ -288,7 +288,7 @@ function renderRank(){
       if(mode==='remote'&&uid&&r.id===uid)li.className='me';
       li.innerHTML='<span class="rk num"></span><span class="nm"></span><span class="okc"></span><span class="tm num"></span>';
       li.children[0].textContent=i+1;
-      li.children[1].textContent=String(r.name||'名無し').slice(0,12);
+      li.children[1].textContent=String(r.name||'名無しの犬').slice(0,12);
       li.children[2].textContent='正解'+(Number(r.correct)|0)+'/15';
       li.children[3].textContent=fmt(r.time);
       return li;
@@ -336,9 +336,9 @@ renderRank();
 try{$('nick').value=localStorage.getItem(NKEY)||''}catch{}
 $('f').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=$('nick').value.trim().slice(0,12);
-  if(!name){$('nick').focus();return}
-  try{localStorage.setItem(NKEY,name)}catch{}
+  const typed=$('nick').value.trim().slice(0,12);
+  const name=typed||'名無しの犬';
+  try{localStorage.setItem(NKEY,typed)}catch{}
   startGame(name);
 });
 $('seats').addEventListener('click',e=>{const b=e.target.closest('.seat');if(b)answer(+b.dataset.p)});
