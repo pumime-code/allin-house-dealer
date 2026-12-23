@@ -57,6 +57,10 @@ form label{display:block;font-weight:700;margin:20px 0 6px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 input{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:2px solid transparent;flex:1 1 200px;background:#fffdf7;color:#111;min-height:48px}
 input:focus{border-color:var(--gold);outline:none}
+.plays{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:28px 0 -8px}
+.plays div{background:#ffffff14;border:3px solid var(--pink);border-radius:14px;padding:10px 14px;text-align:center;font-weight:700}
+.plays span{display:block;font-size:13px;color:var(--mute)}
+.plays b{font-size:32px;margin-right:4px;color:var(--ink)}
 .rank ol{list-style:none;padding:0;margin:0;background:#fff;color:#1d1760;border:4px solid var(--pink);border-radius:16px;overflow:hidden;box-shadow:0 0 0 4px var(--felt)}
 .rank li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto 5em;gap:10px;padding:10px 14px;border-bottom:1px solid #e6e3fb;align-items:center}
 .rank li:last-child{border-bottom:0}
@@ -74,6 +78,7 @@ input:focus{border-color:var(--gold);outline:none}
     <label for="nick">ニックネーム</label>
     <div class="row"><input id="nick" maxlength="12" placeholder="未入力なら「名無しの犬」" autocomplete="nickname"><button class="btn">ゲーム開始</button></div>
   </form>
+  <div class="plays"><div><span>本日のプレイ</span><b class="num" id="pToday">-</b>回</div><div><span>累計プレイ</span><b class="num" id="pTotal">-</b>回</div></div>
   <section class="rank"><h2>ランキング</h2><p id="rankNote" class="note">読み込み中…</p><ol id="rankList"></ol></section>
 </main>
 
@@ -318,6 +323,12 @@ async function save(rec){
     console.error(e);$('saveNote').textContent='ランキングへの登録に失敗したため、この端末に記録しました。';
   }
 }
+function jstDay(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date())}
+async function countPlay(){
+  if(!fdb||!uid)return;
+  const inc={count:fs.increment(1)};
+  for(const id of['total','day-'+jstDay()]){try{await fs.setDoc(fs.doc(fdb,'stats',id),inc,{merge:true})}catch(e){console.error(e)}}
+}
 renderRank();
 (async()=>{
   const to=setTimeout(()=>{if(mode==='loading'){mode='local';renderRank()}},10000);
@@ -327,6 +338,8 @@ renderRank();
     const app=initializeApp(firebaseConfig);
     fdb=fs.getFirestore(app);
     uid=(await auth.signInAnonymously(auth.getAuth(app))).user.uid;
+    const sd=(id,el)=>fs.onSnapshot(fs.doc(fdb,'stats',id),d=>{const c=d.exists()?Number(d.data().count)||0:0;$(el).textContent=c.toLocaleString('ja-JP')},e=>console.error(e));
+    sd('total','pTotal');sd('day-'+jstDay(),'pToday');
     fs.onSnapshot(fs.query(fs.collection(fdb,'scores'),fs.orderBy('time'),fs.limit(50)),s=>{
       clearTimeout(to);remote=s.docs.map(d=>({id:d.id,...d.data()}));mode='remote';renderRank();
     },e=>{console.error(e);clearTimeout(to);mode='local';renderRank()});
@@ -340,6 +353,7 @@ $('f').addEventListener('submit',e=>{
   const typed=$('nick').value.trim().slice(0,12);
   const name=typed||'名無しの犬';
   try{localStorage.setItem(NKEY,typed)}catch{}
+  countPlay();
   startGame(name);
 });
 $('seats').addEventListener('click',e=>{const b=e.target.closest('.seat');if(b)answer(+b.dataset.p)});
