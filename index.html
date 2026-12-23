@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="ALL-IN HOUSE DEALER">
 <meta name="twitter:description" content="勝ったプレイヤーをタップ、速さと正確さで勝負！">
 <meta name="twitter:image" content="https://pumime-code.github.io/allin-house-dealer/ogp.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt:#3a2fc8;--felt2:#2a21a0;--rail:#18126a;--ink:#ffffff;--mute:#c9c4f5;--gold:#ff5fa8;--pink:#c2347a;--red:#ff9a3c;--card:#ffffff}
 *{box-sizing:border-box;min-width:0}
@@ -49,7 +49,16 @@ h2{font-size:22px;margin:32px 0 8px}
 .hero img{width:clamp(180px,48vw,260px);height:auto;border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 40px 10px #ffffff66,0 12px 30px #1a126a88}
 .logo{display:flex;flex-direction:column;align-items:center;text-align:center;margin:4px 0 18px;font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1}
 .l3{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin-top:6px;font:700 clamp(20px,5.6vw,30px)/1.2 Oswald,sans-serif;letter-spacing:.22em;color:var(--ink)}
-.l3 .sp{display:flex;gap:10px}.l3 .wm{padding-left:.22em}
+.l3 .sp{display:flex;gap:10px}
+.heart{cursor:pointer;animation:buru 2.6s infinite}
+@keyframes buru{0%,72%,100%{transform:none}74%{transform:translate(-1px,1px) rotate(-8deg)}77%{transform:translate(2px,-1px) rotate(7deg)}80%{transform:translate(-2px,0) rotate(-6deg)}83%{transform:translate(1px,1px) rotate(5deg)}86%{transform:translate(-1px,-1px) rotate(-3deg)}89%{transform:none}}
+.shinmark{display:none}
+.backlink{display:none;text-align:center;margin:0}
+.backlink button{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
+.dlg{position:fixed;inset:0;background:#05031acc;display:grid;place-items:center;z-index:10;padding:16px}
+.dlg .box{background:var(--felt2);border:4px solid var(--pink);box-shadow:0 0 0 3px #fff inset,0 20px 60px #000a;border-radius:20px;padding:28px 26px;text-align:center;width:min(340px,100%);animation:pop .2s ease-out}
+.dlg p{font-size:26px;font-weight:900;margin:0 0 18px}
+.dlg .row{justify-content:center}.dlg .btn{min-width:110px}.l3 .wm{padding-left:.22em}
 .l3 i{font-style:normal;font-size:.8em;letter-spacing:0;width:1.35em;height:1.35em;display:grid;place-items:center;background:var(--card);border-radius:50%;box-shadow:0 0 0 3px var(--pink)}
 .lead{font-size:clamp(18px,4.6vw,22px);font-weight:900;text-align:center;margin:0 0 6px}
 .rules{text-align:center;color:var(--mute);font-weight:700;margin:0 0 12px}
@@ -71,9 +80,9 @@ input:focus{border-color:var(--gold);outline:none}
 </style>
 <main id="entry" class="wrap">
   <div class="hero"><a href="https://x.com/one_wan" target="_blank" rel="noopener" aria-label="one_wanのXを開く" class="dog"><img src="logo.jpg" alt="トランプを耳に挟んだ白い犬のロゴ" width="390" height="390"></a></div>
-  <h1 class="logo" aria-label="オールインハウスディーラー"><span class="l3"><span class="sp"><i class="ss">♠</i><i class="sh">♥</i></span><span class="wm">ALL-IN HOUSE DEALER</span><span class="sp"><i class="sd">♦</i><i class="sc">♣</i></span></span></h1>
+  <h1 class="logo" aria-label="オールインハウスディーラー"><span class="l3"><span class="sp"><i class="ss">♠</i><i class="sh heart" id="heart" role="button" tabindex="0" aria-label="ハート">♥</i></span><span class="wm"><span class="shinmark">極</span>ALL-IN HOUSE DEALER</span><span class="sp"><i class="sd">♦</i><i class="sc">♣</i></span></span></h1>
   <p class="lead">勝ったプレイヤーをタップ、速さと正確さで勝負！</p>
-  <p class="rules">全15ハンド　不正解は＋5秒ロス</p>
+  <p class="rules" id="rules">全15ハンド　不正解は＋5秒ロス</p>
   <form id="f">
     <label for="nick">ニックネーム</label>
     <div class="row"><input id="nick" maxlength="12" placeholder="未入力だと「名無しの犬」（ランキング対象外）" autocomplete="nickname"><button class="btn">ゲーム開始</button></div>
@@ -81,6 +90,7 @@ input:focus{border-color:var(--gold);outline:none}
   <div class="plays"><div><span>本日のプレイ</span><b class="num" id="pToday">-</b>回</div><div><span>累計プレイ</span><b class="num" id="pTotal">-</b>回</div></div>
   <section class="rank"><h2>ランキング</h2><p id="rankNote" class="note">読み込み中…</p><ol id="rankList"></ol></section>
 </main>
+<div class="dlg" id="dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgQ"><p id="dlgQ">物足りない？</p><div class="row"><button class="btn" id="yes">YES</button><button class="btn ghost" id="no">NO</button></div></div></div>
 
 <style>
 #game{max-width:720px;margin:auto;padding:12px 12px 40px}
@@ -99,6 +109,10 @@ input:focus{border-color:var(--gold);outline:none}
 .seat .hc{display:flex;gap:4px;--w:min(14vw,66px)}
 .n3 .seat .hc{--w:min(12vw,62px)}
 .pn{font-weight:900;font-size:14px}
+.splitrow{display:flex;justify-content:center;margin-bottom:10px}
+.split .chip{width:var(--cw,60px);height:calc(var(--cw,60px)*1.4);display:grid;place-items:center}
+.split .chip::before{content:"";width:calc(var(--cw,60px)*1.15);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--gold) 0 50%,var(--card) 0 100%);box-shadow:0 0 0 4px var(--pink),0 0 0 7px var(--card)}
+.split{justify-content:center}.split .pn{letter-spacing:.12em;font-size:clamp(18px,5vw,24px);font-family:Oswald,sans-serif;font-weight:700}
 .seat:not(:disabled):hover{border-color:var(--gold)}
 .seat:disabled{cursor:default}
 .seat.win{border-color:var(--gold);background:#ff5fa833;box-shadow:0 0 0 3px #fff}
@@ -118,6 +132,7 @@ input:focus{border-color:var(--gold);outline:none}
   </header>
   <p class="stage" id="stage">2人オールイン</p>
   <section class="table"><div class="lbl">ボード</div><div class="board" id="board"></div></section>
+  <div class="splitrow" id="splitRow" hidden><button class="seat split" id="split" data-p="-1" disabled><span class="pn">SPLIT POT</span></button></div>
   <section class="seats" id="seats"></section>
   <div class="fb" id="fb" hidden><p id="fbMsg"></p><button class="btn" id="next">次のハンドへ</button></div>
   <div style="text-align:center"><button class="quit" id="quit">ゲームをやめてトップへ</button></div>
@@ -147,12 +162,38 @@ input:focus{border-color:var(--gold);outline:none}
   <section class="rank"><h2>ランキング</h2><p id="rankNote2" class="note"></p><ol id="rankList2"></ol></section>
 </main>
 
+<style>
+:root[data-mode=shin]{--felt:#3a1440;--felt2:#1a0b22;--rail:#07030c;--ink:#efe4d2;--mute:#b49cbf;--gold:#e2b45a;--pink:#8e1838;--red:#ff6a3d;--card:#f3eadb}
+:root[data-mode=shin] body{background:radial-gradient(ellipse at 50% 18%,#5a1f5c 0%,transparent 45%),radial-gradient(ellipse at 15% 85%,#3a0d1e 0%,transparent 50%),radial-gradient(ellipse at 50% 40%,var(--felt),var(--felt2) 60%,var(--rail));background-attachment:fixed}
+:root[data-mode=shin] .l3{position:relative;isolation:isolate}:root[data-mode=shin] .l3 .sp{position:relative;z-index:1}:root[data-mode=shin] .wm{position:relative}
+:root[data-mode=shin] .shinmark{display:block;position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-54%) rotate(-8deg);font-family:"Yuji Boku","Yuji Syuku",serif;font-weight:400;font-size:3.8em;letter-spacing:0;line-height:1;color:#b3122e;opacity:.85;text-shadow:0 0 24px #ff3a5f66,2px 3px 0 #2a0010;pointer-events:none}
+:root[data-mode=shin] .l3{color:var(--ink);text-shadow:0 2px 6px #000c}
+:root[data-mode=shin] .l3 i{background:#1a0b22;box-shadow:0 0 0 2px var(--gold),0 0 14px #ff3a5f55}
+:root[data-mode=shin] .l3 .ss{color:#e9dcc6}:root[data-mode=shin] .l3 .sh{color:#ff3a5f}:root[data-mode=shin] .l3 .sd{color:#7aa6ff}:root[data-mode=shin] .l3 .sc{color:#5fd08a}
+:root[data-mode=shin] .hero::before{background:radial-gradient(circle,#ffd9e4 0%,#ff3a5f88 25%,#7a1fa066 48%,#2a0a3a33 64%,transparent 74%)}
+:root[data-mode=shin] .hero img{filter:saturate(.55) contrast(1.1) sepia(.15);box-shadow:0 0 0 3px var(--gold),0 0 0 8px #1a0b22,0 0 50px 12px #ff3a5f44}
+:root[data-mode=shin] .btn{background:linear-gradient(#a8203f,#6e1029);color:var(--ink);box-shadow:0 0 0 2px var(--gold) inset}
+:root[data-mode=shin] .ghost{background:transparent;box-shadow:none;border-color:#e2b45a88}
+:root[data-mode=shin] .xbtn{background:#000;box-shadow:0 0 0 2px #444 inset}
+:root[data-mode=shin] .c.back{background:repeating-linear-gradient(45deg,#5a0f22 0 5px,#1a0b22 5px 10px);border-color:var(--gold)}
+:root[data-mode=shin] .table{background:#00000040;border-color:var(--pink);box-shadow:0 0 0 3px var(--gold) inset,0 0 0 4px #000,0 0 40px #8e183855}
+:root[data-mode=shin] .seat{background:#00000045;border-color:#e2b45a55}
+:root[data-mode=shin] .seat.win{background:#e2b45a26;box-shadow:0 0 0 3px var(--gold),0 0 24px #e2b45a55}
+:root[data-mode=shin] .plays div,:root[data-mode=shin] .rows{background:#00000040;border-color:var(--pink)}
+:root[data-mode=shin] .rank ol{background:#160a1d;color:var(--ink);border-color:var(--pink);box-shadow:0 0 0 3px var(--gold)}
+:root[data-mode=shin] .rank li{border-color:#ffffff12}
+:root[data-mode=shin] .rk{color:var(--mute)}:root[data-mode=shin] .rank li:nth-child(-n+3) .rk{color:var(--gold)}
+:root[data-mode=shin] .okc{color:var(--mute)}:root[data-mode=shin] .rank li.me{background:#8e183844}
+:root[data-mode=shin] .dlg .box{background:#1a0b22}
+:root[data-mode=shin] input{background:#f3eadb}
+</style>
 <script type="module">
 {
 const $=id=>document.getElementById(id);
 const RD=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],SU=['♠','♥','♦','♣'],SC=['ss','sh','sd','sc'];
 const NAMES=['ハイカード','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ'];
-const TOTAL=15,PEN=5000,P5=15**5,LKEY='allin-judge-local',NKEY='allin-judge-nick';
+let SHIN=false;const SPLITS=4;
+const TOTAL=15,PEN=5000,P5=15**5,LKEY0='allin-judge-local',NKEY='allin-judge-nick';
 const playersFor=i=>i<5?2:i<10?3:4;
 const ANON='名無しの犬';
 const fmt=ms=>(ms/1000).toFixed(2);
@@ -186,7 +227,7 @@ function handName(s){
   if(cat===8&&Math.floor(s/15**4)%15===13)return'ロイヤルフラッシュ';
   return NAMES[cat];
 }
-function deal(n){
+function deal(n,wantSplit){
   for(;;){
     const d=[...Array(52).keys()];
     for(let i=51;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
@@ -194,7 +235,8 @@ function deal(n){
     for(let p=0;p<n;p++)hands.push(d.slice(5+p*2,7+p*2));
     const ev=hands.map(h=>best7([...board,...h]));
     const max=Math.max(...ev.map(e=>e.s));
-    if(ev.filter(e=>e.s===max).length===1)return{board,hands,ev,win:ev.findIndex(e=>e.s===max)};
+    const winners=ev.map((e,i)=>e.s===max?i:-1).filter(i=>i>=0);
+    if(wantSplit?winners.length>=2:winners.length===1)return{board,hands,ev,winners,win:winners.length===1?winners[0]:-1};
   }
 }
 
@@ -209,12 +251,14 @@ let st=null,cur=null,phase='idle',t0=0,timers=[];
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 
 function startGame(name){
-  st={name,round:0,res:[]};
+  const sp=new Set();
+  if(SHIN){while(sp.size<SPLITS)sp.add(Math.random()*TOTAL|0)}
+  st={name,round:0,res:[],sp};
   show('game');nextRound();
 }
 function nextRound(){
   clearTimers();
-  const n=playersFor(st.round);cur=deal(n);phase='deal';
+  const n=playersFor(st.round);cur=deal(n,st.sp.has(st.round));phase='deal';
   $('hRound').textContent=st.round+1;
   $('stage').textContent=n+'人オールイン';
   $('hTotal').textContent=fmt(st.res.reduce((a,r)=>a+r.cost,0));
@@ -223,13 +267,22 @@ function nextRound(){
   $('board').innerHTML=cur.board.map(back).join('');
   const seats=$('seats');seats.className='seats n'+n;
   seats.innerHTML=cur.hands.map((h,p)=>`<button class="seat" data-p="${p}" disabled aria-label="プレイヤー${p+1}"><span class="pn">P${p+1}</span><span class="hc">${h.map(back).join('')}</span><span class="hn"></span></button>`).join('');
+  const sb=$('split');$('splitRow').hidden=!SHIN;sb.className='seat split';sb.disabled=true;
+  if(SHIN)requestAnimationFrame(fitSplit);
   [...$('board').children].forEach((el,k)=>timers.push(setTimeout(()=>flip(el),300+k*110)));
   timers.push(setTimeout(()=>{
     seats.querySelectorAll('.c').forEach(flip);
-    seats.querySelectorAll('.seat').forEach(b=>b.disabled=false);
+    seats.querySelectorAll('.seat').forEach(b=>b.disabled=false);sb.disabled=false;
     t0=performance.now();phase='live';$('watch').classList.add('live');tick();
   },300+5*110+500));
 }
+function fitSplit(){
+  const f=$('seats').firstElementChild;if(!f||$('splitRow').hidden)return;
+  const r=f.getBoundingClientRect(),sb=$('split');
+  sb.style.width=r.width+'px';sb.style.height=r.height+'px';
+  const c=f.querySelector('.c');if(c)sb.style.setProperty('--cw',c.getBoundingClientRect().width+'px');
+}
+addEventListener('resize',()=>requestAnimationFrame(fitSplit));
 function tick(){
   if(phase!=='live')return;
   $('watch').textContent=fmt(performance.now()-t0);
@@ -238,25 +291,27 @@ function tick(){
 function answer(p){
   if(phase!=='live')return;
   const t=performance.now()-t0;phase='fb';
-  const ok=p===cur.win,cost=t+(ok?0:PEN);
+  const isSplit=cur.win<0,ok=isSplit?p===-1:p===cur.win,cost=t+(ok?0:PEN);
   st.res.push({n:cur.hands.length,t,ok,cost});
   $('watch').textContent=fmt(t);$('watch').classList.remove('live');
-  const seats=[...$('seats').children];
+  const seats=[...$('seats').children],sb=$('split');
+  sb.disabled=true;if(isSplit)sb.classList.add('win');if(p===-1&&!ok)sb.classList.add('wrong');
   seats.forEach((b,i)=>{
     b.disabled=true;
     b.querySelector('.hn').textContent=handName(cur.ev[i].s);
-    if(i===cur.win)b.classList.add('win');
+    if(cur.winners.includes(i))b.classList.add('win');
     if(i===p&&!ok)b.classList.add('wrong');
   });
-  const bc=$('board').children,wc=seats[cur.win].querySelectorAll('.c');
-  for(const i of cur.ev[cur.win].idx)(i<5?bc[i]:wc[i-5]).classList.add('hi');
+  const bc=$('board').children;
+  for(const w of cur.winners){const wc=seats[w].querySelectorAll('.c');for(const i of cur.ev[w].idx)(i<5?bc[i]:wc[i-5]).classList.add('hi')}
   const total=st.res.reduce((a,r)=>a+r.cost,0);
   $('hTotal').textContent=fmt(total);
   const m=$('fbMsg');
   m.className=ok?'ok':'ng';
   m.textContent=ok?`正解！ ${fmt(t)}秒`:`不正解… ${fmt(t)}秒 ＋5秒`;
   const sub=document.createElement('span');sub.style.cssText='display:block;font-size:14px;font-weight:500;color:var(--ink)';
-  sub.textContent=`P${cur.win+1} の勝ち（${handName(cur.ev[cur.win].s)}）`;m.append(sub);
+  const wn=cur.winners[0];
+  sub.textContent=isSplit?`Split Pot：${cur.winners.map(i=>'P'+(i+1)).join('・')} が同じ強さ（${handName(cur.ev[wn].s)}）`:`P${wn+1} の勝ち（${handName(cur.ev[wn].s)}）`;m.append(sub);
   $('next').textContent=st.round+1>=TOTAL?'結果を見る':'次のハンドへ';
   $('fb').hidden=false;$('next').focus({preventScroll:true});
   $('fb').scrollIntoView({block:'nearest'});
@@ -282,8 +337,9 @@ function finish(){
 /* ---- ランキング（Firebase） ---- */
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 let fs=null,fdb=null,uid=null,mode='loading',remote=[];
-function localList(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch{return[]}}
-function saveLocal(rec){try{const l=localList();l.push(rec);l.sort((a,b)=>a.time-b.time);localStorage.setItem(LKEY,JSON.stringify(l.slice(0,50)))}catch{}}
+const LKEY_=()=>SHIN?LKEY0+'-shin':LKEY0;
+function localList(){try{return JSON.parse(localStorage.getItem(LKEY_())||'[]')}catch{return[]}}
+function saveLocal(rec){try{const l=localList();l.push(rec);l.sort((a,b)=>a.time-b.time);localStorage.setItem(LKEY_(),JSON.stringify(l.slice(0,50)))}catch{}}
 function renderRank(){
   const src=mode==='remote'?remote:mode==='local'?localList():[];
   const rows=src.filter(r=>r&&typeof r.time==='number'&&isFinite(r.time)&&r.name!==ANON).sort((a,b)=>a.time-b.time).slice(0,50);
@@ -304,7 +360,7 @@ function renderRank(){
 }
 const GAME_URL='https://pumime-code.github.io/allin-house-dealer/';
 function setShare(total,correct,rank){
-  const t=`ALL-IN HOUSE DEALERで ${fmt(total)}秒（正解${correct}/15）${rank?`、ランキング${rank}位`:''}でした！\n勝ったプレイヤーを当てるスピード勝負、あなたは何秒？\n#AllInHouseDealer`;
+  const t=`${SHIN?'極':''}ALL-IN HOUSE DEALERで ${fmt(total)}秒（正解${correct}/15）${rank?`、ランキング${rank}位`:''}でした！\n勝ったプレイヤーを当てるスピード勝負、あなたは何秒？\n#AllInHouseDealer`;
   $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(GAME_URL);
 }
 async function save(rec){
@@ -312,7 +368,7 @@ async function save(rec){
   saveLocal(rec);
   if(!fdb||!uid){$('saveNote').textContent='ランキングに接続できないため、この端末に記録しました。';if(mode!=='remote')renderRank();return}
   try{
-    const ref=fs.doc(fdb,'scores',uid);const s=await fs.getDoc(ref);const old=s.exists()?s.data():null;
+    const ref=fs.doc(fdb,SHIN?'scores_shin':'scores',uid);const s=await fs.getDoc(ref);const old=s.exists()?s.data():null;
     if(!old||!(old.time<=rec.time)){
       await fs.setDoc(ref,rec);
       {const rk=remote.filter(r=>r.id!==uid&&r.name!==ANON&&r.time<rec.time).length+1;if(rk<=50)setShare(rec.time,rec.correct,rk)}
@@ -331,6 +387,7 @@ async function countPlay(){
   const inc={count:fs.increment(1)};
   for(const id of['total','day-'+jstDay()]){try{await fs.setDoc(fs.doc(fdb,'stats',id),inc,{merge:true})}catch(e){console.error(e)}}
 }
+let subRank=()=>{if(mode!=='loading')mode='local';renderRank()},unsubRank=null;
 renderRank();
 (async()=>{
   const to=setTimeout(()=>{if(mode==='loading'){mode='local';renderRank()}},10000);
@@ -342,11 +399,31 @@ renderRank();
     uid=(await auth.signInAnonymously(auth.getAuth(app))).user.uid;
     const sd=(id,el)=>fs.onSnapshot(fs.doc(fdb,'stats',id),d=>{const c=d.exists()?Number(d.data().count)||0:0;$(el).textContent=c.toLocaleString('ja-JP')},e=>console.error(e));
     sd('total','pTotal');sd('day-'+jstDay(),'pToday');
-    fs.onSnapshot(fs.query(fs.collection(fdb,'scores'),fs.orderBy('time'),fs.limit(80)),s=>{
+    subRank=()=>{unsubRank?.();mode='loading';renderRank();unsubRank=fs.onSnapshot(fs.query(fs.collection(fdb,SHIN?'scores_shin':'scores'),fs.orderBy('time'),fs.limit(80)),s=>{
       clearTimeout(to);remote=s.docs.map(d=>({id:d.id,...d.data()}));mode='remote';renderRank();
-    },e=>{console.error(e);clearTimeout(to);mode='local';renderRank()});
+    },e=>{console.error(e);clearTimeout(to);mode='local';renderRank()})};
+    subRank();
   }catch(e){console.error(e);clearTimeout(to);fdb=null;mode='local';renderRank()}
 })();
+
+/* ---- モード ---- */
+function setMode(on){
+  SHIN=on;
+  if(on)document.documentElement.dataset.mode='shin';else delete document.documentElement.dataset.mode;
+  document.title=on?'極ALL-IN HOUSE DEALER':'オールインハウスディーラー';
+  $('rules').textContent=on?'全15ハンド　チョップあり　不正解は＋5秒ロス':'全15ハンド　不正解は＋5秒ロス';
+  document.querySelector('.lead').textContent=on?'勝者を見抜け。分け合う者も見逃すな。':'勝ったプレイヤーをタップ、速さと正確さで勝負！';
+  try{history.replaceState(null,'',on?'#shin':location.pathname+location.search)}catch{}
+  subRank();show('entry');
+}
+const dlg=$('dlg');
+function openDlg(){$('dlgQ').textContent=SHIN?'戻りたい？':'物足りない？';dlg.hidden=false;$('yes').focus()}
+$('heart').addEventListener('click',openDlg);
+$('heart').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDlg()}});
+$('no').addEventListener('click',()=>{dlg.hidden=true;$('heart').focus()});
+$('yes').addEventListener('click',()=>{dlg.hidden=true;setMode(!SHIN)});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.hidden=true});
+if(location.hash==='#shin')setMode(true);
 
 /* ---- 操作 ---- */
 try{$('nick').value=localStorage.getItem(NKEY)||''}catch{}
@@ -359,11 +436,14 @@ $('f').addEventListener('submit',e=>{
   startGame(name);
 });
 $('seats').addEventListener('click',e=>{const b=e.target.closest('.seat');if(b)answer(+b.dataset.p)});
+$('split').addEventListener('click',()=>answer(-1));
 $('next').addEventListener('click',goNext);
 $('again').addEventListener('click',()=>startGame(st.name));
 $('toTop').addEventListener('click',()=>show('entry'));
 $('quit').addEventListener('click',()=>{phase='idle';clearTimers();show('entry')});
 addEventListener('keydown',e=>{
+  if(phase==='live'&&SHIN&&/^[0s]$/i.test(e.key)){e.preventDefault();answer(-1);return}
+  if(e.key==='Escape')dlg.hidden=true;
   if(phase==='live'&&/^[1-4]$/.test(e.key)&&+e.key<=cur.hands.length){e.preventDefault();answer(+e.key-1)}
 });
 }
