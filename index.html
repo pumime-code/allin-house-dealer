@@ -283,11 +283,11 @@ function finish(){
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 let fs=null,fdb=null,uid=null,mode='loading',remote=[];
 function localList(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch{return[]}}
-function saveLocal(rec){try{const l=localList();l.push(rec);l.sort((a,b)=>a.time-b.time);localStorage.setItem(LKEY,JSON.stringify(l.slice(0,30)))}catch{}}
+function saveLocal(rec){try{const l=localList();l.push(rec);l.sort((a,b)=>a.time-b.time);localStorage.setItem(LKEY,JSON.stringify(l.slice(0,50)))}catch{}}
 function renderRank(){
   const src=mode==='remote'?remote:mode==='local'?localList():[];
-  const rows=src.filter(r=>r&&typeof r.time==='number'&&isFinite(r.time)&&r.name!==ANON).sort((a,b)=>a.time-b.time).slice(0,30);
-  const note=mode==='loading'?'読み込み中…':rows.length===0?'まだ記録がありません。最初のランカーになろう！':mode==='remote'?'全プレイヤーの自己ベスト（上位30）':'ランキングに接続できないため、この端末の記録を表示しています';
+  const rows=src.filter(r=>r&&typeof r.time==='number'&&isFinite(r.time)&&r.name!==ANON).sort((a,b)=>a.time-b.time).slice(0,50);
+  const note=mode==='loading'?'読み込み中…':rows.length===0?'まだ記録がありません。最初のランカーになろう！':mode==='remote'?'全プレイヤーの自己ベスト（上位50）':'ランキングに接続できないため、この端末の記録を表示しています';
   for(const [ol,nt] of [['rankList','rankNote'],['rankList2','rankNote2']]){
     $(nt).textContent=note;
     $(ol).replaceChildren(...rows.map((r,i)=>{
@@ -342,7 +342,7 @@ renderRank();
     uid=(await auth.signInAnonymously(auth.getAuth(app))).user.uid;
     const sd=(id,el)=>fs.onSnapshot(fs.doc(fdb,'stats',id),d=>{const c=d.exists()?Number(d.data().count)||0:0;$(el).textContent=c.toLocaleString('ja-JP')},e=>console.error(e));
     sd('total','pTotal');sd('day-'+jstDay(),'pToday');
-    fs.onSnapshot(fs.query(fs.collection(fdb,'scores'),fs.orderBy('time'),fs.limit(50)),s=>{
+    fs.onSnapshot(fs.query(fs.collection(fdb,'scores'),fs.orderBy('time'),fs.limit(80)),s=>{
       clearTimeout(to);remote=s.docs.map(d=>({id:d.id,...d.data()}));mode='remote';renderRank();
     },e=>{console.error(e);clearTimeout(to);mode='local';renderRank()});
   }catch(e){console.error(e);clearTimeout(to);fdb=null;mode='local';renderRank()}
