@@ -185,6 +185,7 @@ input:focus{border-color:var(--gold);outline:none}
 :root[data-mode=shin] .rk{color:var(--mute)}:root[data-mode=shin] .rank li:nth-child(-n+3) .rk{color:var(--gold)}
 :root[data-mode=shin] .okc{color:var(--mute)}:root[data-mode=shin] .rank li.me{background:#8e183844}
 :root[data-mode=shin] .dlg .box{background:#1a0b22}
+:root[data-mode=shin] .chop{color:#ff3a5f}
 :root[data-mode=shin] input{background:#f3eadb}
 </style>
 <script type="module">
@@ -411,8 +412,8 @@ function setMode(on){
   SHIN=on;
   if(on)document.documentElement.dataset.mode='shin';else delete document.documentElement.dataset.mode;
   document.title=on?'極ALL-IN HOUSE DEALER':'オールインハウスディーラー';
-  $('rules').textContent=on?'全15ハンド　チョップあり　不正解は＋5秒ロス':'全15ハンド　不正解は＋5秒ロス';
-  document.querySelector('.lead').textContent=on?'勝者を見抜け。分け合う者も見逃すな。':'勝ったプレイヤーをタップ、速さと正確さで勝負！';
+  $('rules').innerHTML=on?'全15ハンド　<span class="chop">チョップあり</span>　不正解は＋5秒ロス':'全15ハンド　不正解は＋5秒ロス';
+  document.querySelector('.lead').textContent=on?'勝者を見抜け。分け合う時も見逃すな。':'勝ったプレイヤーをタップ、速さと正確さで勝負！';
   try{history.replaceState(null,'',on?'#shin':location.pathname+location.search)}catch{}
   subRank();show('entry');
 }
