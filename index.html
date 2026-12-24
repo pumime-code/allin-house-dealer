@@ -80,6 +80,7 @@ input:focus{border-color:var(--gold);outline:none}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .okc{font-size:13px;color:#6c66a8}.tm{text-align:right;font-size:18px}
 .rank li.me{background:#ffe3f0}
+.more{display:block;width:100%;margin-top:14px}
 </style>
 <button class="mute" id="mute" type="button" aria-label="音を消す" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <main id="entry" class="wrap">
@@ -92,7 +93,7 @@ input:focus{border-color:var(--gold);outline:none}
     <div class="row"><input id="nick" maxlength="12" placeholder="未入力だと「名無しの犬」（ランキング対象外）" autocomplete="nickname"><button class="btn">ゲーム開始</button></div>
   </form>
   <div class="plays"><div><span>本日のプレイ</span><b class="num" id="pToday">-</b>回</div><div><span>累計プレイ</span><b class="num" id="pTotal">-</b>回</div></div>
-  <section class="rank"><h2>ランキング</h2><p id="rankNote" class="note">読み込み中…</p><ol id="rankList"></ol></section>
+  <section class="rank"><h2>ランキング</h2><p id="rankNote" class="note">読み込み中…</p><ol id="rankList"></ol><button type="button" id="rankMore" class="btn ghost more" hidden></button></section>
 </main>
 <div class="dlg" id="dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgQ"><p id="dlgQ">物足りない？</p><div class="row"><button class="btn" id="yes">YES</button><button class="btn ghost" id="no">NO</button></div></div></div>
 
@@ -163,7 +164,7 @@ input:focus{border-color:var(--gold);outline:none}
   <div class="rows" id="rRows"></div>
   <p id="saveNote"></p>
   <div class="row"><a class="btn xbtn" id="share" target="_blank" rel="noopener">𝕏 結果をポストする</a><button class="btn" id="again">もう一度プレイ</button><button class="btn ghost" id="toTop">トップへ</button></div>
-  <section class="rank"><h2>ランキング</h2><p id="rankNote2" class="note"></p><ol id="rankList2"></ol></section>
+  <section class="rank"><h2>ランキング</h2><p id="rankNote2" class="note"></p><ol id="rankList2"></ol><button type="button" id="rankMore2" class="btn ghost more" hidden></button></section>
 </main>
 
 <style>
@@ -372,16 +373,20 @@ function finish(){
 
 /* ---- ランキング（Firebase） ---- */
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
-let fs=null,fdb=null,uid=null,mode='loading',remote=[];
+let fs=null,fdb=null,uid=null,mode='loading';
+const TOP=10,ALL=50; // 最初に見せる件数と、押したときの件数
+let wide=false,busy=false,seen=new Map(),last=null,end=false; // seen=読み込み済みの記録、last=続きを読む位置、end=これ以上ない
+const ranked=l=>l.filter(r=>r&&typeof r.time==='number'&&isFinite(r.time)&&r.name!==ANON).sort((a,b)=>a.time-b.time);
 const LKEY_=()=>SHIN?LKEY0+'-shin':LKEY0;
 function localList(){try{return JSON.parse(localStorage.getItem(LKEY_())||'[]')}catch{return[]}}
 function saveLocal(rec){try{const l=localList();l.push(rec);l.sort((a,b)=>a.time-b.time);localStorage.setItem(LKEY_(),JSON.stringify(l.slice(0,50)))}catch{}}
 function renderRank(){
-  const src=mode==='remote'?remote:mode==='local'?localList():[];
-  const rows=src.filter(r=>r&&typeof r.time==='number'&&isFinite(r.time)&&r.name!==ANON).sort((a,b)=>a.time-b.time).slice(0,50);
-  const note=mode==='loading'?'読み込み中…':rows.length===0?'まだ記録がありません。最初のランカーになろう！':mode==='remote'?'全プレイヤーの自己ベスト（上位50）':'ランキングに接続できないため、この端末の記録を表示しています';
-  for(const [ol,nt] of [['rankList','rankNote'],['rankList2','rankNote2']]){
+  const list=ranked(mode==='remote'?[...seen.values()]:mode==='local'?localList():[]),n=wide?ALL:TOP,rows=list.slice(0,n);
+  const note=mode==='loading'?'読み込み中…':rows.length===0?'まだ記録がありません。最初のランカーになろう！':mode==='remote'?`全プレイヤーの自己ベスト（上位${n}）`:'ランキングに接続できないため、この端末の記録を表示しています';
+  const more=wide||list.length>TOP||(mode==='remote'&&!end&&rows.length>0);
+  for(const [ol,nt,bt] of [['rankList','rankNote','rankMore'],['rankList2','rankNote2','rankMore2']]){
     $(nt).textContent=note;
+    $(bt).hidden=!more;$(bt).disabled=busy;$(bt).textContent=busy?'読み込み中…':wide?`上位${TOP}件に戻す`:`上位${ALL}件を見る`;
     $(ol).replaceChildren(...rows.map((r,i)=>{
       const li=document.createElement('li');
       if(mode==='remote'&&uid&&r.id===uid)li.className='me';
@@ -394,6 +399,30 @@ function renderRank(){
     }));
   }
 }
+const scores=()=>fs.collection(fdb,SHIN?'scores_shin':'scores');
+// 表示にneed件足りない分だけ、続きから読む（読み込み済みの分は読み直さない）
+async function fill(need){
+  const map=seen;
+  for(let i=0;i<4&&!end&&last&&map===seen;i++){
+    const lack=need-ranked([...seen.values()]).length;if(lack<=0)break;
+    const s=await fs.getDocs(fs.query(scores(),fs.orderBy('time'),fs.startAfter(last),fs.limit(lack)));
+    if(map!==seen)return;
+    for(const d of s.docs)seen.set(d.id,{id:d.id,...d.data()});
+    if(s.docs.length)last=s.docs[s.docs.length-1];
+    if(s.docs.length<lack)end=true;
+  }
+}
+async function toggleRank(){
+  if(busy)return;
+  if(!wide&&mode==='remote'){
+    const map=seen;busy=true;renderRank();
+    try{await fill(ALL)}catch(e){console.error(e)}
+    busy=false;if(map!==seen){renderRank();return}
+  }
+  wide=!wide;renderRank();
+}
+$('rankMore').addEventListener('click',toggleRank);
+$('rankMore2').addEventListener('click',async()=>{const w=wide;await toggleRank();if(w)$('rankNote2').scrollIntoView({block:'center'})});
 const GAME_URL='https://pumime-code.github.io/allin-house-dealer/';
 function setShare(total,correct,rank){
   const t=`${SHIN?'極':''}ALL-IN HOUSE DEALERで ${fmt(total)}秒（正解${correct}/15）${rank?`、ランキング${rank}位`:''}でした！\n勝ったプレイヤーを当てるスピード勝負、あなたは何秒？\n#AllInHouseDealer`;
@@ -407,8 +436,13 @@ async function save(rec){
     const ref=fs.doc(fdb,SHIN?'scores_shin':'scores',uid);const s=await fs.getDoc(ref);const old=s.exists()?s.data():null;
     if(!old||!(old.time<=rec.time)){
       await fs.setDoc(ref,rec);
-      {const rk=remote.filter(r=>r.id!==uid&&r.name!==ANON&&r.time<rec.time).length+1;if(rk<=50)setShare(rec.time,rec.correct,rk)}
-      $('saveNote').textContent=old?`自己ベスト更新！（前回 ${fmt(old.time)}秒）`:'ランキングに登録しました！';
+      if(rankOn){seen.set(uid,{id:uid,...rec});renderRank()}
+      let rk=0;try{ // 順位は、自分より速い人の数だけを数える（一覧は読まない）
+        const c=(await fs.getCountFromServer(fs.query(scores(),fs.where('time','<',rec.time)))).data().count;
+        rk=c-[...seen.values()].filter(r=>r.name===ANON&&r.time<rec.time).length+1;
+      }catch(e){console.error(e)}
+      if(rk>0&&rk<=ALL)setShare(rec.time,rec.correct,rk);
+      $('saveNote').textContent=(old?`自己ベスト更新！（前回 ${fmt(old.time)}秒）`:'ランキングに登録しました！')+(rk>0&&rk<=ALL?`　現在${rk}位です。`:'');
     }else{
       if(old.name!==rec.name)await fs.updateDoc(ref,{name:rec.name});
       $('saveNote').textContent=`自己ベスト ${fmt(old.time)}秒 の更新はなりませんでした。`;
@@ -423,10 +457,27 @@ async function countPlay(){
   const inc={count:fs.increment(1)};
   for(const id of['total','day-'+jstDay()]){try{await fs.setDoc(fs.doc(fdb,'stats',id),inc,{merge:true})}catch(e){console.error(e)}}
 }
-let subRank=()=>{if(mode!=='loading')mode='local';renderRank()},unsubRank=null;
+/* 読み取りを減らすため、ランキングとプレイ回数は画面に入ったときに初めて読み込む */
+let openRank=null,openPlays=null,unsubRank=null,unsubPlays=null,failed=false,to=0,rankOn=false,playsOn=false;
+const inView=new Set();
+function loadRank(){ // 一覧が見えていて、まだ読んでいなければ読む
+  if(rankOn||!(inView.has($('rankList'))||inView.has($('rankList2'))))return;
+  if(failed){rankOn=true;mode='local';renderRank();return}
+  clearTimeout(to);to=setTimeout(()=>{if(mode==='loading'){mode='local';renderRank()}},10000);
+  if(openRank){rankOn=true;openRank()}
+}
+function loadPlays(){ // プレイ回数は、見えている間だけ最新にする
+  const v=inView.has(document.querySelector('.plays'));
+  if(v&&!playsOn&&openPlays){playsOn=true;openPlays()}
+  else if(!v&&playsOn){playsOn=false;unsubPlays?.()}
+}
+function subRank(){ // モードを切り替えたとき：いったん空にして、見えていれば読み直す
+  unsubRank?.();unsubRank=null;rankOn=false;mode='loading';wide=busy=end=false;seen=new Map();last=null;renderRank();loadRank();
+}
 renderRank();
+const io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?inView.add(e.target):inView.delete(e.target);loadRank();loadPlays()});
+for(const e of[$('rankList'),$('rankList2'),document.querySelector('.plays')])io.observe(e);
 (async()=>{
-  const to=setTimeout(()=>{if(mode==='loading'){mode='local';renderRank()}},10000);
   try{
     const [{initializeApp},auth,firestore,{firebaseConfig}]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js'),import('./firebase-config.js')]);
     fs=firestore;
@@ -434,12 +485,15 @@ renderRank();
     fdb=fs.getFirestore(app);
     uid=(await auth.signInAnonymously(auth.getAuth(app))).user.uid;
     const sd=(id,el)=>fs.onSnapshot(fs.doc(fdb,'stats',id),d=>{const c=d.exists()?Number(d.data().count)||0:0;$(el).textContent=c.toLocaleString('ja-JP')},e=>console.error(e));
-    sd('total','pTotal');sd('day-'+jstDay(),'pToday');
-    subRank=()=>{unsubRank?.();mode='loading';renderRank();unsubRank=fs.onSnapshot(fs.query(fs.collection(fdb,SHIN?'scores_shin':'scores'),fs.orderBy('time'),fs.limit(80)),s=>{
-      clearTimeout(to);remote=s.docs.map(d=>({id:d.id,...d.data()}));mode='remote';renderRank();
+    openPlays=()=>{const a=sd('total','pTotal'),b=sd('day-'+jstDay(),'pToday');unsubPlays=()=>{a();b()}};
+    openRank=()=>{const map=seen;unsubRank=fs.onSnapshot(fs.query(scores(),fs.orderBy('time'),fs.limit(TOP)),s=>{
+      if(map!==seen)return;clearTimeout(to);
+      for(const d of s.docs)seen.set(d.id,{id:d.id,...d.data()});
+      if(!last){last=s.docs[s.docs.length-1]||null;if(s.docs.length<TOP)end=true;fill(TOP).then(renderRank).catch(e=>console.error(e))}
+      mode='remote';renderRank();
     },e=>{console.error(e);clearTimeout(to);mode='local';renderRank()})};
-    subRank();
-  }catch(e){console.error(e);clearTimeout(to);fdb=null;mode='local';renderRank()}
+    loadRank();loadPlays();
+  }catch(e){console.error(e);clearTimeout(to);fdb=null;failed=true;loadRank()}
 })();
 
 /* ---- モード ---- */
