@@ -39,6 +39,9 @@ h2{font-size:22px;margin:32px 0 8px}
 .ss{color:#111}.sh{color:#d1202f}.sd{color:#1c64c8}.sc{color:#15803d}
 .c.hi{outline:3px solid var(--gold);outline-offset:1px;transform:translateY(-5px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mute{position:fixed;top:10px;right:10px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:var(--pink);color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px #0006}
+.mute .x{display:none}.mute.off .x{display:inline}.mute.off .w{display:none}.mute.off{opacity:.75}
+#game .hud{padding-right:52px}
 </style></head><body>
 
 <style>
@@ -78,6 +81,7 @@ input:focus{border-color:var(--gold);outline:none}
 .okc{font-size:13px;color:#6c66a8}.tm{text-align:right;font-size:18px}
 .rank li.me{background:#ffe3f0}
 </style>
+<button class="mute" id="mute" type="button" aria-label="音を消す" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <main id="entry" class="wrap">
   <div class="hero"><a href="https://x.com/one_wan" target="_blank" rel="noopener" aria-label="one_wanのXを開く" class="dog"><img src="logo.jpg" alt="トランプを耳に挟んだ白い犬のロゴ" width="390" height="390"></a></div>
   <h1 class="logo" aria-label="オールインハウスディーラー"><span class="l3"><span class="sp"><i class="ss">♠</i><i class="sh heart" id="heart" role="button" tabindex="0" aria-label="ハート">♥</i></span><span class="wm"><span class="shinmark">極</span>ALL-IN HOUSE DEALER</span><span class="sp"><i class="sd">♦</i><i class="sc">♣</i></span></span></h1>
@@ -241,6 +245,34 @@ function deal(n,wantSplit){
   }
 }
 
+/* ---- 効果音 ---- */
+let ac=null,nb=null,MUTE=false;
+try{MUTE=localStorage.getItem('allin-judge-mute')==='1'}catch{}
+function actx(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{ac=null}return ac}
+function tone(f,t,d,{type='sine',vol=.25,f2=null,att=.005}={}){
+  const a=ac,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05);
+}
+function noise(t,d,{freq=3000,q=1,type='bandpass',vol=.4}={}){
+  const a=ac;
+  if(!nb){nb=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  const sr=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();
+  sr.buffer=nb;fl.type=type;fl.frequency.value=freq;fl.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  sr.connect(fl).connect(g).connect(a.destination);sr.start(t);sr.stop(t+d+.05);
+}
+const MN=n=>440*2**((n-69)/12);
+const SFX={
+  start:t=>{for(let i=0;i<5;i++)noise(t+i*.045,.05,{freq:4200,q:3,vol:.35});tone(MN(88),t+.27,.6,{vol:.2});tone(MN(95),t+.27,.6,{vol:.08})},
+  flip:t=>{noise(t,.05,{freq:3200,q:1.2,vol:.5})},
+  ok:t=>{[84,88,91,96,100].forEach((n,i)=>tone(MN(n),t+i*.04,.3,{vol:.15}))},
+  ng:t=>{tone(180,t,.4,{type:'square',vol:.12,f2:110})},
+  end:t=>{for(let i=0;i<14;i++)noise(t+i*.05,.06,{freq:1200,q:.8,vol:.18+i*.015});[72,76,79,84].forEach(n=>tone(MN(n),t+.75,1.1,{type:'triangle',vol:.1}));noise(t+.75,.5,{type:'highpass',freq:6000,vol:.2})}
+};
+function sfx(k){if(MUTE)return;const a=actx();if(!a)return;try{SFX[k](a.currentTime+.01)}catch{}}
+
 /* ---- カード表示 ---- */
 const back=c=>`<div class="c back" data-c="${c}"></div>`;
 function flip(el){const c=+el.dataset.c;el.className='c up '+SC[c&3];el.innerHTML=`<span class="cr">${RD[c>>2]}</span><span class="cs">${SU[c&3]}</span>`}
@@ -252,6 +284,7 @@ let st=null,cur=null,phase='idle',t0=0,timers=[];
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 
 function startGame(name){
+  sfx('start');
   const sp=new Set();
   if(SHIN){while(sp.size<SPLITS)sp.add(Math.random()*TOTAL|0)}
   st={name,round:0,res:[],sp};
@@ -270,9 +303,9 @@ function nextRound(){
   seats.innerHTML=cur.hands.map((h,p)=>`<button class="seat" data-p="${p}" disabled aria-label="プレイヤー${p+1}"><span class="pn">P${p+1}</span><span class="hc">${h.map(back).join('')}</span><span class="hn"></span></button>`).join('');
   const sb=$('split');$('splitRow').hidden=!SHIN;sb.className='seat split';sb.disabled=true;
   if(SHIN)requestAnimationFrame(fitSplit);
-  [...$('board').children].forEach((el,k)=>timers.push(setTimeout(()=>flip(el),300+k*110)));
+  [...$('board').children].forEach((el,k)=>timers.push(setTimeout(()=>{flip(el);sfx('flip')},300+k*110)));
   timers.push(setTimeout(()=>{
-    seats.querySelectorAll('.c').forEach(flip);
+    seats.querySelectorAll('.c').forEach(c=>flip(c));sfx('flip');
     seats.querySelectorAll('.seat').forEach(b=>b.disabled=false);sb.disabled=false;
     t0=performance.now();phase='live';$('watch').classList.add('live');tick();
   },300+5*110+500));
@@ -294,6 +327,7 @@ function answer(p){
   const t=performance.now()-t0;phase='fb';
   const isSplit=cur.win<0,ok=isSplit?p===-1:p===cur.win,cost=t+(ok?0:PEN);
   st.res.push({n:cur.hands.length,t,ok,cost});
+  sfx(ok?'ok':'ng');
   $('watch').textContent=fmt(t);$('watch').classList.remove('live');
   const seats=[...$('seats').children],sb=$('split');
   sb.disabled=true;if(isSplit)sb.classList.add('win');if(p===-1&&!ok)sb.classList.add('wrong');
@@ -323,6 +357,7 @@ function goNext(){
   if(st.round>=TOTAL)finish();else nextRound();
 }
 function finish(){
+  sfx('end');
   phase='idle';clearTimers();
   const total=st.res.reduce((a,r)=>a+r.cost,0),correct=st.res.filter(r=>r.ok).length;
   $('rTime').innerHTML=fmt(total)+'<small>秒</small>';
@@ -425,6 +460,11 @@ $('no').addEventListener('click',()=>{dlg.hidden=true;$('heart').focus()});
 $('yes').addEventListener('click',()=>{dlg.hidden=true;setMode(!SHIN)});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.hidden=true});
 if(location.hash==='#shin')setMode(true);
+
+/* ---- ミュート ---- */
+function drawMute(){const b=$('mute');b.classList.toggle('off',MUTE);b.setAttribute('aria-pressed',String(MUTE));b.setAttribute('aria-label',MUTE?'音を出す':'音を消す')}
+drawMute();
+$('mute').addEventListener('click',()=>{MUTE=!MUTE;try{localStorage.setItem('allin-judge-mute',MUTE?'1':'0')}catch{}drawMute();if(!MUTE){actx();sfx('flip')}});
 
 /* ---- 操作 ---- */
 try{$('nick').value=localStorage.getItem(NKEY)||''}catch{}
